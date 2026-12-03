@@ -228,6 +228,7 @@ Fitur pembuatan deskripsi otomatis menggunakan Gemini API berhasil diimplementas
 - `lib/llm.js`: daftar model Gemini langsung diganti ke `gemini-3.5-flash-lite` lalu `gemini-3.1-flash-lite` (juga lanjut ke model berikutnya saat 503). Bila gateway gagal (404/402/5xx/timeout; batas 12 detik bila ada cadangan), otomatis dilanjutkan ke Gemini langsung. Respons kosong karena token habis (`finish_reason: length` / `MAX_TOKENS`) kini menjadi error yang jelas di log. Detail teknis hanya di `console.error` server.
 - `lib/deskripsi-ai.js`: `maxTokens` 400 menjadi 1024 (cadangan untuk model thinking) dan pesan ke admin diringkas: "Layanan AI sedang tidak tersedia..." tanpa teks mentah gateway.
 - Diuji dengan skrip terhadap gateway (402) + Gemini langsung: fallback berhasil dan deskripsi terisi; `pnpm build` lolos.
+- Daftar model Gemini langsung dibuat dinamis: dibaca dari `GEMINI_MODEL` di `.env.local` (boleh beberapa, dipisah koma, dicoba berurutan; kosong = bawaan `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`). Model yang salah/404 otomatis dilewati ke model berikutnya.
 
 ## US-15 Urutkan produk (Bonus lanjutan)
 
