@@ -223,6 +223,12 @@ Fitur pembuatan deskripsi otomatis menggunakan Gemini API berhasil diimplementas
 - Batas waktu 25 detik, dan pesan error yang jelas untuk kunci ditolak, timeout, dan konfigurasi kosong.
 - Kunci tidak ada di kode, `.env.example`, maupun bundle browser; hanya di `.env.local` (di-`.gitignore`) dan environment variable Vercel.
 
+**Perbaikan (error 404 "gemini-3.8-series" dan kredit gateway):**
+- Penyebab: alias `gemini` di 9router mengarah ke model yang sudah tidak disediakan upstream (404), lalu setelah diganti upstream kehabisan kredit (402). Bukan bug di aplikasi. Kunci `GEMINI_API_KEY` ternyata valid, tetapi daftar model Gemini langsung di kode (`gemini-2.0-flash`, `gemini-2.5-flash`) sudah ditutup Google.
+- `lib/llm.js`: daftar model Gemini langsung diganti ke `gemini-3.5-flash-lite` lalu `gemini-3.1-flash-lite` (juga lanjut ke model berikutnya saat 503). Bila gateway gagal (404/402/5xx/timeout; batas 12 detik bila ada cadangan), otomatis dilanjutkan ke Gemini langsung. Respons kosong karena token habis (`finish_reason: length` / `MAX_TOKENS`) kini menjadi error yang jelas di log. Detail teknis hanya di `console.error` server.
+- `lib/deskripsi-ai.js`: `maxTokens` 400 menjadi 1024 (cadangan untuk model thinking) dan pesan ke admin diringkas: "Layanan AI sedang tidak tersedia..." tanpa teks mentah gateway.
+- Diuji dengan skrip terhadap gateway (402) + Gemini langsung: fallback berhasil dan deskripsi terisi; `pnpm build` lolos.
+
 ## US-15 Urutkan produk (Bonus lanjutan)
 
 **Prompt:**
